@@ -1,3 +1,5 @@
+
+
 <div align="center">
 
 # ⚽ Replay de Futebol com OpenCV e Ultralytics YOLO26
@@ -7,7 +9,6 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5.1.0-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
 ![Ultralytics](https://img.shields.io/badge/Ultralytics-8.4.231-00FFFF?style=for-the-badge&logo=yolo&logoColor=black)
-![Status](https://img.shields.io/badge/Status-Conclu%C3%ADdo-2EA043?style=for-the-badge)
 
 **IFSULDEMINAS — Campus Machado**  
 Disciplina: Computação Gráfica | Professor: Renan  
@@ -32,10 +33,17 @@ O pipeline integra cinco tarefas de visão computacional no mesmo script: **dete
 
 ## 🎬 Demonstração do Replay Anotado
 
-> 💡 **Como exibir o player de vídeo direto aqui no GitHub:** edite este `README.md` pelo navegador no GitHub e arraste o arquivo `replay_anotado.mp4` para dentro desta seção — o GitHub gera automaticamente o player nativo. Enquanto isso, você pode abrir os vídeos diretamente pelos links abaixo:
+- 🎥 **[Assistir ao Lance Original (`lance_original_avaliacao.mp4`)](lance_original_avaliacao.mp4)**
+
+https://github.com/user-attachments/assets/8f75aa11-061f-405b-9ea6-8307246bd04c
+
+
 
 - ▶️ **[Assistir ao Replay Anotado (`replay_anotado.mp4`)](replay_anotado.mp4)**
-- 🎥 **[Assistir ao Lance Original (`lance_original_avaliacao.mp4`)](lance_original_avaliacao.mp4)**
+
+https://github.com/user-attachments/assets/a2076e13-b087-40c8-9a94-b89add9d9c35
+
+
 
 No replay anotado, os elementos visuais seguem a legenda:
 - **Caixas verdes:** demais jogadores rastreados em campo;
