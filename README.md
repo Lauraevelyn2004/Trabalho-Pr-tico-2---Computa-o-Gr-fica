@@ -9,6 +9,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5.1.0-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
 ![Ultralytics](https://img.shields.io/badge/Ultralytics-8.4.231-00FFFF?style=for-the-badge&logo=yolo&logoColor=black)
+[![Abrir no Colab](https://img.shields.io/badge/Abrir_no_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/drive/1xSGORaqPhKR4vcBPBPTOBjYbPv6l1V8K?usp=sharing)
 
 **IFSULDEMINAS — Campus Machado**  
 Disciplina: Computação Gráfica | Professor: Renan  
