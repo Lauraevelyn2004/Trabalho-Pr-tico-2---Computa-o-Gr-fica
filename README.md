@@ -12,7 +12,7 @@
 
 **IFSULDEMINAS — Campus Machado**  
 Disciplina: Computação Gráfica | Professor: Renan  
-Integrantes: Laura Evelyn Neves Oliveira, Integrante 2, Integrante 3
+Integrantes: Laura Evelyn Neves Oliveira, Amanda Dias Alves Ferreira
 
 </div>
 
@@ -151,6 +151,7 @@ python analise_passe.py
 ```text
 .
 ├── analise_passe.py                 # Script principal com todo o pipeline integrado
+├── Trabalho_Prático_2.ipynb         # Notebook do Google Colab usado nos testes e etapas
 ├── README.md                        # Documentação do projeto
 ├── RELATORIO.md                     # Relatório breve em Markdown
 ├── relatorio_visual.html            # Versão visual do relatório (pronta para exportar em PDF)
