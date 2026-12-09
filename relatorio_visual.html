@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório TP2 - Computação Gráfica</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 30px auto; line-height: 1.55; color: #222; padding: 0 20px; }
+  h1 { font-size: 22px; margin-bottom: 4px; color: #111; }
+  h2 { font-size: 17px; margin-top: 26px; border-bottom: 1px solid #ccc; padding-bottom: 4px; color: #1a4d2e; }
+  p, li { font-size: 14px; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13px; }
+  th, td { border: 1px solid #bbb; padding: 7px 10px; text-align: center; }
+  th { background: #f2f5f3; }
+  img { max-width: 100%; height: auto; display: block; margin: 14px auto; border: 1px solid #ddd; }
+  .meta { color: #555; font-size: 13px; margin-bottom: 20px; }
+  code { background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Trabalho Prático 2 — Replay de Futebol com OpenCV e Ultralytics YOLO</h1>
+<div class="meta">
+  <strong>Disciplina:</strong> Computação Gráfica (Prof. Renan) — IFSULDEMINAS, Campus Machado<br>
+  <strong>Integrantes:</strong> Laura Evelyn Neves Oliveira, Integrante 2, Integrante 3<br>
+  <strong>Ambiente:</strong> Ultralytics 8.4.231 | OpenCV 5.1.0 | Modelos YOLO26n + ByteTrack
+</div>
+
+<h2>1. Trechos selecionados</h2>
+<ul>
+  <li><strong>Trecho de ajuste (<code>ajuste.mp4</code>):</strong> retirado de <code>2e57b9_0.mp4</code>, entre 10,5 s e 13,5 s (74 quadros, 25 FPS).</li>
+  <li><strong>Trecho de avaliação (<code>avaliacao.mp4</code>):</strong> retirado de <code>2e57b9_0.mp4</code>, entre 15,0 s e 19,0 s (100 quadros, 0 a 99, 25 FPS).</li>
+</ul>
+
+<h2>2. Ajuste da detecção e rastreamento</h2>
+<p>No trecho de ajuste, o modelo <code>yolo26n.pt</code> com parâmetros padrão (<code>imgsz=640</code>, <code>conf=0.25</code>) detectou a bola em 41/74 quadros (55,4%). Ao alterar para <code>imgsz=1280</code> e <code>conf=0.10</code>, a detecção subiu para 65/74 quadros (87,8%), mas surgiram falsos positivos em manchas brancas do campo. Aplicamos um filtro de continuidade espacial que mantém apenas a trajetória coerente da bola.</p>
+<p>Na avaliação, o <code>ByteTrack</code> (<code>persist=True</code>) manteve estáveis os IDs do passador (<strong>ID 2</strong>) e do recebedor (<strong>ID 8</strong>). A bola válida foi detectada diretamente em 58/100 quadros (quadros 37 a 99); os quadros perdidos durante a chegada ao recebedor (80, 81, 82, 83 e 85) foram preenchidos por interpolação linear e exibidos em laranja no replay, distintos dos pontos detectados em amarelo.</p>
+
+<h2>3. Estimação de pose e segmentação</h2>
+<p>O <code>yolo26n-pose.pt</code> foi executado em recortes ampliados do passador (ID 2). Na preparação e na finalização, quadril, joelhos e tornozelos superaram 0,68 de confiança; no giro do chute, o tornozelo esquerdo caiu para 0,36 (marcado em vermelho) por borramento de movimento e oclusão parcial.</p>
+<img src="pose_3_momentos.png" alt="Pose nos 3 momentos">
+<p>Com o <code>yolo26n-seg.pt</code>, as máscaras foram ligadas aos IDs via sobreposição (IoU). A caixa delimitadora inclui pixels de gramado, linha lateral e sombra do jogador — entre 31,4% e 53,3% da área da caixa não pertence ao corpo do atleta.</p>
+<img src="comparacao_bbox_vs_mascara.png" alt="Caixa vs Máscara">
+
+<h2>4. Estimativa de profundidade monocular</h2>
+<p>Os mapas gerados com <code>yolo26n-depth.pt</code> nos quadros de saída, trajeto e recepção tiveram a distância de cada jogador calculada pela mediana dos pixels válidos dentro da máscara:</p>
+<table>
+  <thead>
+    <tr><th>Quadro</th><th>Momento</th><th>Passador (ID 2)</th><th>Recebedor (ID 8)</th><th>Diferença</th><th>Mais próximo da câmera</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>30</td><td>Saída da bola</td><td>4.66 m</td><td>6.42 m</td><td>1.76 m</td><td>Passador (ID 2)</td></tr>
+<tr><td>54</td><td>Durante o trajeto</td><td>4.97 m</td><td>6.74 m</td><td>1.77 m</td><td>Passador (ID 2)</td></tr>
+<tr><td>78</td><td>Recepção da bola</td><td>4.79 m</td><td>6.26 m</td><td>1.47 m</td><td>Passador (ID 2)</td></tr>
+  </tbody>
+</table>
+<p>Em todos os quadros, o passador (ID 2) foi estimado mais próximo da câmera do que o recebedor (ID 8), condizente com a posição visível em campo. Os valores em metros aparecem comprimidos em relação à distância real de arquibancada porque a estimação monocular não conta com calibração intrínseca da câmera, além de sofrer influência da baixa resolução dos jogadores ao fundo.</p>
+<img src="profundidade_3_quadros.png" alt="Mapas de profundidade">
+
+<h2>5. Lógica do passe e avaliação comparativa</h2>
+<p>A identificação combina trajetória filtrada, rastreamento e pose: o passador é escolhido pela menor distância dos pés à origem projetada da bola; a saída cruza a projeção reversa com os tornozelos da pose; o recebedor e o quadro de recepção correspondem ao primeiro contato com outro atleta após o chute; a duração é <code>(quadro_recepcao - quadro_saida) / FPS</code>. Caso faltem detecções decisivas, o sistema registra o passe como inconclusivo.</p>
+<table>
+  <thead>
+    <tr><th>Item</th><th>Marcação manual</th><th>Sistema automático</th><th>Erro / Diferença</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Passador</td><td>ID 2 (camisa branca)</td><td>ID 2</td><td>Correto</td></tr>
+    <tr><td>Recebedor</td><td>ID 8 (camisa branca)</td><td>ID 8</td><td>Correto</td></tr>
+    <tr><td>Quadro de saída</td><td>32</td><td>30</td><td>-2 quadros (0,08 s)</td></tr>
+    <tr><td>Quadro de recepção</td><td>81</td><td>78</td><td>-3 quadros (0,12 s)</td></tr>
+    <tr><td>Duração</td><td>1,96 s</td><td>1,92 s</td><td>-0,04 s (2,0%)</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Dificuldade observada</h2>
+<p>A maior dificuldade foi a oclusão da bola junto às pernas e meias brancas dos atletas. No clipe de avaliação, o detector só localizou a bola continuamente a partir do quadro 37 e voltou a falhar nos quadros 80 a 83 e 85, exatamente no domínio do ID 8. O uso de alta resolução, filtro espacial, interpolação e cruzamento com a pose permitiu recuperar o lance completo, explicando o pequeno erro de 2 a 3 quadros nos instantes estimados.</p>
+</body>
+</html>
